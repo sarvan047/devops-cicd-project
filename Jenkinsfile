@@ -9,14 +9,12 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Checking out source code'
                 checkout scm
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building Docker image'
                 sh 'docker build -t devops-cicd-web .'
             }
         }
@@ -35,6 +33,17 @@ pipeline {
                         docker logout
                     '''
                 }
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                    docker pull $DOCKER_IMAGE:latest
+                    docker rm -f jenkins-deploy-container || true
+                    docker run -d --name jenkins-deploy-container -p 8083:80 $DOCKER_IMAGE:latest
+                    docker ps
+                '''
             }
         }
     }
